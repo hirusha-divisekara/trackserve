@@ -1,0 +1,16 @@
+{
+  "name": "trackserve",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.0.0",
+  "scripts": {
+    "dev:desktop": "pnpm --filter @trackserve/desktop dev",
+    "dev:mobile": "pnpm --filter @trackserve/mobile start",
+    "dev:api": "pnpm --filter @trackserve/api start:dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint"
+  },
+  "devDependencies": {
+    "typescript": "latest"
+  }
+}

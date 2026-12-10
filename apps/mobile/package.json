@@ -1,0 +1,8 @@
+{
+  "name": "@trackserve/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "node_modules/expo/AppEntry.js",
+  "scripts": { "start": "expo start", "android": "expo start --android", "ios": "expo start --ios", "build": "echo 'Use EAS Build after app configuration'", "lint": "echo 'Configure linting'" },
+  "dependencies": { "expo": "latest", "expo-status-bar": "latest", "react": "latest", "react-native": "latest", "@trackserve/shared-types": "workspace:*" }
+}

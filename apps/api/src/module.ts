@@ -1,0 +1,46 @@
+
+import {
+  Controller,
+  Get,
+  Module,
+} from '@nestjs/common';
+
+import { ConfigModule } from '@nestjs/config';
+import { PrismaModule } from './database/prisma.module';
+import { PrismaService } from './database/prisma.service';
+import { AuthModule } from './auth/auth.module';
+
+@Controller('health')
+class HealthController {
+  constructor(
+    private readonly prisma: PrismaService,
+  ) {}
+
+  @Get()
+  async check() {
+    await this.prisma.$queryRaw`SELECT 1`;
+
+    return {
+      service: 'trackserve-api',
+      status: 'ok',
+      database: 'connected',
+      version: '0.1.0',
+    };
+  }
+}
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: [
+        '.env',
+        '../../packages/database/.env',
+      ],
+    }),
+    PrismaModule,
+    AuthModule,
+  ],
+  controllers: [HealthController],
+})
+export class AppModule {}

@@ -1,0 +1,29 @@
+{
+  "name": "@trackserve/api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start:dev": "nest start --watch",
+    "build": "nest build",
+    "lint": "echo 'Configure linting'"
+  },
+  "dependencies": {
+    "@nestjs/common": "latest",
+    "@nestjs/config": "^12.1.1",
+    "@nestjs/core": "latest",
+    "@nestjs/platform-express": "latest",
+    "@trackserve/database": "workspace:^",
+    "bcryptjs": "^3.0.3",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
+    "reflect-metadata": "latest",
+    "rxjs": "latest"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "latest",
+    "@nestjs/schematics": "latest",
+    "@nestjs/testing": "latest",
+    "@types/node": "latest",
+    "typescript": "^6.0.3"
+  }
+}
