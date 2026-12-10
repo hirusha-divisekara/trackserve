@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -52,29 +53,32 @@ model Tenant {
   barcodes    ServiceBarcode[]
   movements   ProductMovement[]
   auditLogs   AuditLog[]
+  invitations TenantInvitation[]
 
   @@index([ownerUserId])
 }
 
 // Membership is an employee's association with a business.
-// There are deliberately no fixed employee roles. Access is granted per permission.
+// There are deliberately no fixed employee roles.
+// Access is granted per permission.
 model TenantMembership {
-  id               String              @id @default(uuid()) @db.Uuid
-  tenantId         String              @db.Uuid
-  userId           String              @db.Uuid
-  status           MembershipStatus    @default(ACTIVE)
-  joinedAt         DateTime            @default(now())
-  createdAt        DateTime            @default(now())
-  updatedAt        DateTime            @updatedAt
-  tenant           Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  user             User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  permissions      UserPermission[]
-  branchAccess     UserBranchAccess[]
-  assignedTickets  ServiceTicket[]     @relation("TicketAssignee")
-  createdTickets   ServiceTicket[]     @relation("TicketCreator")
-  statusChanges    ServiceStatusHistory[]
+  id                String                  @id @default(uuid()) @db.Uuid
+  tenantId          String                  @db.Uuid
+  userId            String                  @db.Uuid
+  status            MembershipStatus        @default(ACTIVE)
+  joinedAt          DateTime                @default(now())
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+  tenant            Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user              User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permissions       UserPermission[]
+  branchAccess      UserBranchAccess[]
+  assignedTickets   ServiceTicket[]         @relation("TicketAssignee")
+  createdTickets    ServiceTicket[]         @relation("TicketCreator")
+  statusChanges     ServiceStatusHistory[]
   recordedMovements ProductMovement[]
-  auditLogs        AuditLog[]
+  auditLogs         AuditLog[]
+  sentInvitations   TenantInvitation[]      @relation("InvitationInviter")
 
   @@unique([tenantId, userId])
   @@unique([tenantId, id])
@@ -89,31 +93,31 @@ model PermissionDefinition {
 }
 
 model UserPermission {
-  id           String             @id @default(uuid()) @db.Uuid
-  tenantId     String             @db.Uuid
-  userId       String             @db.Uuid
+  id            String               @id @default(uuid()) @db.Uuid
+  tenantId      String               @db.Uuid
+  userId        String               @db.Uuid
   permissionKey String
-  grantedAt    DateTime           @default(now())
-  membership   TenantMembership   @relation(fields: [tenantId, userId], references: [tenantId, userId], onDelete: Cascade)
-  permission   PermissionDefinition @relation(fields: [permissionKey], references: [key], onDelete: Restrict)
+  grantedAt     DateTime             @default(now())
+  membership    TenantMembership     @relation(fields: [tenantId, userId], references: [tenantId, userId], onDelete: Cascade)
+  permission    PermissionDefinition @relation(fields: [permissionKey], references: [key], onDelete: Restrict)
 
   @@unique([tenantId, userId, permissionKey])
   @@index([tenantId, permissionKey])
 }
 
 model Branch {
-  id          String             @id @default(uuid()) @db.Uuid
-  tenantId    String             @db.Uuid
-  name        String
-  code        String?
-  phone       String?
-  address     String?
-  isActive    Boolean            @default(true)
-  createdAt   DateTime           @default(now())
-  updatedAt   DateTime           @updatedAt
-  tenant      Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  userAccess  UserBranchAccess[]
-  tickets     ServiceTicket[]
+  id         String             @id @default(uuid()) @db.Uuid
+  tenantId   String             @db.Uuid
+  name       String
+  code       String?
+  phone      String?
+  address    String?
+  isActive   Boolean            @default(true)
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+  tenant     Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userAccess UserBranchAccess[]
+  tickets    ServiceTicket[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, name])
@@ -135,18 +139,18 @@ model UserBranchAccess {
 }
 
 model Customer {
-  id          String             @id @default(uuid()) @db.Uuid
-  tenantId    String             @db.Uuid
-  name        String
-  phone       String?
-  email       String?
-  address     String?
-  notes       String?
-  createdAt   DateTime           @default(now())
-  updatedAt   DateTime           @updatedAt
-  tenant      Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  products    CustomerProduct[]
-  tickets     ServiceTicket[]
+  id        String             @id @default(uuid()) @db.Uuid
+  tenantId  String             @db.Uuid
+  name      String
+  phone     String?
+  email     String?
+  address   String?
+  notes     String?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  tenant    Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  products  CustomerProduct[]
+  tickets   ServiceTicket[]
 
   @@unique([tenantId, id])
   @@index([tenantId, name])
@@ -154,7 +158,8 @@ model Customer {
   @@index([tenantId, email])
 }
 
-// A product record represents a customer's physical device registered by this business.
+// A product record represents a customer's physical device
+// registered by this business.
 model CustomerProduct {
   id           String          @id @default(uuid()) @db.Uuid
   tenantId     String          @db.Uuid
@@ -212,14 +217,14 @@ model ServiceTicket {
 }
 
 model ServiceBarcode {
-  id          String          @id @default(uuid()) @db.Uuid
-  tenantId    String          @db.Uuid
-  ticketId    String          @db.Uuid
-  value       String
-  symbology   BarcodeSymbology @default(CODE128)
-  createdAt   DateTime        @default(now())
-  tenant      Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  ticket      ServiceTicket   @relation(fields: [tenantId, ticketId], references: [tenantId, id], onDelete: Cascade)
+  id        String           @id @default(uuid()) @db.Uuid
+  tenantId  String           @db.Uuid
+  ticketId  String           @db.Uuid
+  value     String
+  symbology BarcodeSymbology @default(CODE128)
+  createdAt DateTime         @default(now())
+  tenant    Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  ticket    ServiceTicket    @relation(fields: [tenantId, ticketId], references: [tenantId, id], onDelete: Cascade)
 
   @@unique([tenantId, ticketId])
   @@unique([tenantId, value])
@@ -227,38 +232,39 @@ model ServiceBarcode {
 }
 
 model ServiceStatusHistory {
-  id          String           @id @default(uuid()) @db.Uuid
-  tenantId    String           @db.Uuid
-  ticketId    String           @db.Uuid
+  id          String            @id @default(uuid()) @db.Uuid
+  tenantId    String            @db.Uuid
+  ticketId    String            @db.Uuid
   fromStatus  ServiceStatus?
   toStatus    ServiceStatus
   note        String?
-  actorUserId String?          @db.Uuid
-  createdAt   DateTime         @default(now())
-  ticket      ServiceTicket    @relation(fields: [tenantId, ticketId], references: [tenantId, id], onDelete: Cascade)
+  actorUserId String?           @db.Uuid
+  createdAt   DateTime          @default(now())
+  ticket      ServiceTicket     @relation(fields: [tenantId, ticketId], references: [tenantId, id], onDelete: Cascade)
   actor       TenantMembership? @relation(fields: [tenantId, actorUserId], references: [tenantId, userId], onDelete: Restrict)
 
   @@index([tenantId, ticketId, createdAt])
   @@index([tenantId, actorUserId, createdAt])
 }
 
-// Records only what the shop itself confirms. No mother-company integration is implied.
+// Records only what the shop itself confirms.
+// No mother-company integration is implied.
 model ProductMovement {
-  id                 String             @id @default(uuid()) @db.Uuid
-  tenantId           String             @db.Uuid
-  ticketId           String             @db.Uuid
-  type               MovementType
-  destinationName    String?
-  courierName        String?
-  trackingReference  String?
-  notes              String?
-  evidenceUrl        String?
-  recordedByUserId   String             @db.Uuid
-  occurredAt         DateTime           @default(now())
-  createdAt          DateTime           @default(now())
-  tenant             Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  ticket             ServiceTicket      @relation(fields: [tenantId, ticketId], references: [tenantId, id], onDelete: Cascade)
-  recordedBy         TenantMembership   @relation(fields: [tenantId, recordedByUserId], references: [tenantId, userId], onDelete: Restrict)
+  id                String           @id @default(uuid()) @db.Uuid
+  tenantId          String           @db.Uuid
+  ticketId          String           @db.Uuid
+  type              MovementType
+  destinationName   String?
+  courierName       String?
+  trackingReference String?
+  notes             String?
+  evidenceUrl       String?
+  recordedByUserId  String           @db.Uuid
+  occurredAt        DateTime         @default(now())
+  createdAt         DateTime         @default(now())
+  tenant            Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  ticket            ServiceTicket    @relation(fields: [tenantId, ticketId], references: [tenantId, id], onDelete: Cascade)
+  recordedBy        TenantMembership @relation(fields: [tenantId, recordedByUserId], references: [tenantId, userId], onDelete: Restrict)
 
   @@index([tenantId, ticketId, occurredAt])
   @@index([tenantId, type, occurredAt])
@@ -280,6 +286,27 @@ model AuditLog {
   @@index([tenantId, createdAt])
   @@index([tenantId, entityType, entityId])
   @@index([tenantId, actorUserId, createdAt])
+}
+
+// Secure employee invitation records.
+// Raw invitation tokens are never stored in this table.
+model TenantInvitation {
+  id              String           @id @default(uuid()) @db.Uuid
+  tenantId        String           @db.Uuid
+  email           String
+  tokenHash       String           @unique
+  invitedByUserId String           @db.Uuid
+  expiresAt       DateTime
+  acceptedAt      DateTime?
+  revokedAt       DateTime?
+  createdAt       DateTime         @default(now())
+
+  tenant    Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invitedBy TenantMembership @relation("InvitationInviter", fields: [tenantId, invitedByUserId], references: [tenantId, userId], onDelete: Restrict)
+
+  @@index([tenantId, email, createdAt])
+  @@index([tenantId, acceptedAt, revokedAt])
+  @@index([expiresAt])
 }
 
 enum MembershipStatus {

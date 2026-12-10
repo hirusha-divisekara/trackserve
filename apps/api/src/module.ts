@@ -9,6 +9,8 @@ import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './database/prisma.module';
 import { PrismaService } from './database/prisma.service';
 import { AuthModule } from './auth/auth.module';
+import { BusinessModule } from './business/business.module';
+import { BranchesModule } from './branches/branches.module';
 
 @Controller('health')
 class HealthController {
@@ -40,6 +42,8 @@ class HealthController {
     }),
     PrismaModule,
     AuthModule,
+    BusinessModule,
+    BranchesModule,
   ],
   controllers: [HealthController],
 })
